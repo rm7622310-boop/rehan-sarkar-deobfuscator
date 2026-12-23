@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REHAN SARKAR DEOBFUSCATOR</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(circle at top,#3d0914 0%,#120206 60%,#070102 100%);color:#f8e8ec;font-family:'Montserrat',sans-serif;display:flex;justify-content:center;align-items:center;padding:18px 12px;overflow-x:hidden}
+.petals{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.petal{position:absolute;background:linear-gradient(135deg,#ff7597,#b81d3a);border-radius:150% 0 150% 0;opacity:.45;animation:fall linear infinite}
+@keyframes fall{0%{transform:translateY(-10vh) rotate(0deg);opacity:0}20%{opacity:.6}100%{transform:translateY(110vh) rotate(360deg) translateX(30px);opacity:0}}
+.box{position:relative;z-index:1;width:100%;max-width:820px;background:rgba(24,5,10,.82);backdrop-filter:blur(14px);border:1px solid rgba(255,95,125,.28);border-radius:20px;padding:22px 18px;box-shadow:0 20px 50px rgba(0,0,0,.9)}
+.head{text-align:center;border-bottom:1px solid rgba(255,95,125,.2);padding-bottom:14px;margin-bottom:14px}
+.head h1{font-family:'Cinzel',serif;font-size:clamp(20px,4vw,28px);font-weight:900;letter-spacing:2px;color:#ff4d6d;text-shadow:0 0 15px rgba(255,51,85,.7)}
+.head p{font-size:11px;letter-spacing:3px;color:#e8c5cd;margin-top:4px}
+.status{background:rgba(12,2,4,.8);border:1px solid rgba(255,95,125,.2);border-radius:8px;padding:8px;font-size:11px;letter-spacing:1px;color:#ff8fa3;text-align:center;margin-bottom:12px}
+.row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+input[type="text"]{flex:1;min-width:190px;background:rgba(10,2,4,.9);border:1px solid rgba(255,90,120,.28);border-radius:10px;padding:10px 12px;color:#ffd6de;font-size:13px;outline:none}
+.up-btn{background:rgba(60,10,22,.9);border:1px solid rgba(255,90,120,.35);color:#ffd6de;padding:10px 14px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center}
+input[type="file"]{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}}
+label.lbl{display:block;font-size:11px;letter-spacing:1.5px;color:#d49aa6;margin-bottom:5px}
+textarea{width:100%;height:200px;background:rgba(9,2,4,.92);border:1px solid rgba(255,90,120,.24);border-radius:12px;padding:11px;color:#f5d0d8;font-family:'Fira Code',monospace;font-size:12px;line-height:1.5;resize:vertical;outline:none}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:600px){.btns{grid-template-columns:repeat(2,1fr)}}
+.btn{background:linear-gradient(135deg,#9e1936,#520b1b);border:1px solid rgba(255,110,140,.35);color:#fff;padding:11px 8px;border-radius:10px;font-size:11px;font-weight:700;letter-spacing:1.2px;cursor:pointer}
+.btn:hover{filter:brightness(1.18)}
+</style>
+</head>
+<body>
+<div class="petals" id="petals"></div>
+<div class="box">
+  <div class="head">
+    <h1>REHAN SARKAR DEOBFUSCATOR</h1>
+    <p>RAW FETCHER &bull; DEOBFUSCATOR &bull; OBFUSCATOR</p>
+  </div>
+  <div class="status" id="st">READY — PASTE RAW URL, UPLOAD .LUA OR ENTER CODE</div>
+  <div class="row">
+    <input type="text" id="url" placeholder="Pastebin / Pastefy / GitHub Raw URL...">
+    <button class="btn" style="padding:10px 16px" onclick="getRaw()">FETCH RAW</button>
+    <label class="up-btn">UPLOAD .LUA<input type="file" accept=".lua,.txt" onchange="readF(event)"></label>
+  </div>
+  <div class="grid">
+    <div><label class="lbl">INPUT SCRIPT</label><textarea id="inp" placeholder="-- Paste Lua code here..."></textarea></div>
+    <div><label class="lbl">OUTPUT RESULT</label><textarea id="out" placeholder="-- Output will appear here..." readonly></textarea></div>
+  </div>
+  <div class="btns">
+    <button class="btn" onclick="deobf()">DEOBFUSCATE</button>
+    <button class="btn" onclick="obf()">OBFUSCATE</button>
+    <button class="btn" onclick="cp()">COPY OUTPUT</button>
+    <button class="btn" onclick="dl()">DOWNLOAD .LUA</button>
+  </div>
+</div>
+<script>
+const pBox=document.getElementById("petals");
+for(let i=0;i<14;i++){
+  const p=document.createElement("div");
+  p.className="petal";
+  const s=Math.random()*9+7;
+  p.style.width=s+"px";p.style.height=s+"px";
+  p.style.left=Math.random()*100+"vw";
+  p.style.animationDuration=(Math.random()*6+6)+"s";
+  p.style.animationDelay=(Math.random()*5)+"s";
+  pBox.appendChild(p);
+}
+function msg(t){document.getElementById("st").innerText=t.toUpperCase()}
+async function getRaw(){
+  let u=document.getElementById("url").value.trim();
+  if(!u)return msg("ENTER A RAW URL FIRST");
+  if(u.includes("pastebin.com")&&!u.includes("/raw/"))u=u.replace("pastebin.com","pastebin.com");
+  if(u.includes("pastefy.app/")&&!u.endsWith("/raw"))u=u.replace(/\/$/,"")+"/raw";
+  msg("FETCHING RAW...");
+  try{
+    let r=await fetch(u);
+    if(!r.ok)throw 1;
+    let t=await r.text();
+    document.getElementById("inp").value=t;
+    msg("RAW LOADED ("+t.length+" CHARS)");
+  }catch(e){
+    try{
+      let r2=await fetch("https://allorigins.win"+encodeURIComponent(u));
+      if(!r2.ok)throw 1;
+      let t=await r2.text();
+      document.getElementById("inp").value=t;
+      msg("RAW LOADED VIA PROXY ("+t.length+" CHARS)");
+    }catch(e2){msg("FAILED TO FETCH RAW LINK")}
+  }
+}
+function readF(ev){
+  const f=ev.target.files[0];
+  if(!f)return;
+  const rd=new FileReader();
+  rd.onload=e=>{document.getElementById("inp").value=e.target.result;msg("LOADED: "+f.name)};
+  rd.readAsText(f);
+}
+function deobf(){
+  let c=document.getElementById("inp").value;
+  if(!c.trim())return msg("INPUT IS EMPTY");
+  msg("DEOBFUSCATING...");
+  setTimeout(()=>{
+    try{
+      c=c.replace(/\\(\d{1,3})/g,(_,d)=>{let n=parseInt(d,10);return n<=255?String.fromCharCode(n):"\\"+d});
+      c=c.replace(/\\x([0-9a-fA-F]{2})/g,(_,h)=>String.fromCharCode(parseInt(h,16)));
+      c=c.replace(/string\.char\(([\d,\s]+)\)/g,(_,ns)=>'"'+ns.split(",").map(n=>String.fromCharCode(parseInt(n.trim(),10))).join("")+'"');
+      c=c.replace(/\b0x([0-9a-fA-F]+)\b/g,(_,h)=>parseInt(h,16));
+      c=c.replace(/;\s*/g,"\n").replace(/\b(then|do|repeat)\b/g,"$1\n").replace(/\b(end|until)\b/g,"\n$1\n").replace(/\n{2,}/g,"\n");
+      let ind=0;
+      let res=c.split("\n").map(l=>{
+        l=l.trim();if(!l)return"";
+        if(/^(end|until|else|elseif)\b/.test(l))ind=Math.max(0,ind-1);
+        let pad="  ".repeat(ind)+l;
+        if(/\b(then|do|repeat|function\s*\(.*\)|else)\s*$/.test(l))ind++;
+        return pad;
+      }).filter(Boolean).join("\n");
+      document.getElementById("out").value=res;
+      msg("DEOBFUSCATION DONE!");
+    }catch(err){document.getElementById("out").value="Error: "+err.message;msg("ERROR")}
+  },20);
+}
+function obf(){
+  const c=document.getElementById("inp").value;
+  if(!c.trim())return msg("INPUT IS EMPTY");
+  msg("OBFUSCATING...");
+  setTimeout(()=>{
+    const k=Math.floor(Math.random()*200)+25;
+    const b=new TextEncoder().encode(c);
+    const enc=Array.from(b).map(x=>x^k);
+    document.getElementById("out").value=`-- Rehan Sarkar Protected\nlocal _k=${k};local _t={${enc.join(",")}};local _r={};for i=1,#_t do _r[i]=string.char(bit32.bxor(_t[i],_k)) end;local _l=loadstring or load;_l(table.concat(_r))()`;
+    msg("OBFUSCATED ("+b.length+" BYTES)");
+  },20);
+}
+function cp(){
+  const o=document.getElementById("out");
+  if(!o.value)return msg("NOTHING TO COPY");
+  navigator.clipboard.writeText(o.value);
+  msg("COPIED!");
+}
+function dl(){
+  const t=document.getElementById("out").value;
+  if(!t)return msg("NOTHING TO DOWNLOAD");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));
+  a.download="RehanSarkar_Script.lua";
+  a.click();
+  msg("DOWNLOADED!");
+}
+</script>
+</body>
+</html>
